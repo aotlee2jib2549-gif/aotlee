@@ -1,0 +1,63 @@
+
+const settings = {
+  type: "STREAMING",
+  appId: "1372003285254279318",
+  url: "https://twitch.tv/discord"
+};
+
+class GetImage {
+  constructor(client) {
+    this.client = client;
+  }
+
+  isValidURL(url) {
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async get(url1, url2) {
+    try {
+      url1 = this.isValidURL(url1) ? url1 : null;
+      url2 = this.isValidURL(url2) ? url2 : null;
+      if (!url1 && !url2) {
+        throw new Error("No Image");
+      }
+      const { getExternal } = RichPresence;
+      const images = await getExternal(
+        this.client,
+        "1372003285254279318", // ใช้ application ID เดียวกับที่ตั้งค่าไว้
+        url1,
+        url2
+      );
+      if (images.length === 1) {
+        const { url, external_asset_path } = images[0];
+        if (url === url1) {
+          url1 = url.includes("attachments") ? url : external_asset_path;
+          url2 = null;
+        } else if (url === url2) {
+          url1 = null;
+          url2 = url.includes("attachments") ? url : external_asset_path;
+        }
+      } else if (images.length === 2) {
+        const [img1, img2] = images;
+        if (img1.external_asset_path) {
+          const { url, external_asset_path } = img1;
+          url1 = url.includes("attachments") ? url : external_asset_path;
+        }
+        if (img2.external_asset_path) {
+          const { url, external_asset_path } = img2;
+          url2 = url.includes("attachments") ? url : external_asset_path;
+        }
+      } else {
+        throw new Error("No Image");
+      }
+      return { bigImage: url1, smallImage: url2 };
+    } catch {
+      return { bigImage: null, smallImage: null };
+    }
+  }
+}
