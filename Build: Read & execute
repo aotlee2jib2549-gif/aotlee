@@ -1,0 +1,6 @@
+export AZDO_PAT="your-PAT"
+export AZDO_ORG="your-org"
+export AZDO_PROJECT="your-project"
+export AZDO_PIPELINE_ID="123"
+
+node run-pipeline.js
