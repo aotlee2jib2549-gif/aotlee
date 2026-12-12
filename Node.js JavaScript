@@ -1,0 +1,35 @@
+const { AZDO_PAT, AZDO_ORG, AZDO_PROJECT, AZDO_PIPELINE_ID } = process.env;
+
+for (const name of ["AZDO_PAT", "AZDO_ORG", "AZDO_PROJECT", "AZDO_PIPELINE_ID"]) {
+  if (!process.env[name]) throw new Error(`กรุณาตั้งค่า ${name}`);
+}
+
+const url =
+  `https://dev.azure.com/${encodeURIComponent(AZDO_ORG)}/` +
+  `${encodeURIComponent(AZDO_PROJECT)}/_apis/pipelines/` +
+  `${encodeURIComponent(AZDO_PIPELINE_ID)}/runs?api-version=7.1`;
+
+async function runPipeline() {
+  const auth = Buffer.from(`:${AZDO_PAT}`).toString("base64");
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({}),
+  });
+
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`Azure DevOps ${response.status}: ${text}`);
+  }
+
+  console.log(JSON.stringify(JSON.parse(text), null, 2));
+}
+
+runPipeline().catch(error => {
+  console.error(error.message);
+  process.exit(1);
+});
